@@ -2,6 +2,7 @@ node_modules
 dist
 .git
 plans_example
+docs
 *.log
 .env*
 .DS_Store

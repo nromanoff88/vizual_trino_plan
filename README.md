@@ -9,10 +9,44 @@ A fast, client-side **Trino Query Plan Visualizer** (React + TypeScript + Vite +
 - **9-Metric Perceptual Heatmap**: Color-codes stages and plan nodes by `CPU Time`, `Wall / Scheduled Time`, `Blocked Time`, `Peak Memory`, `Physical Input`, `Network / Shuffle`, `Spilled Data`, `Row Amplification`, and `Driver / Task Skew`.
 - **Auto-Detected Hotspots**: Flags OOM / task failures, severe task skew (`max / median`), top resource consumers, join row explosions, ineffective Dynamic Filters (`ALL`), wasted CPU from FTE retries, and Full GC pressure.
 - **Deep Operator & Stage Inspectors**:
-  - `OperatorInspector`: Descriptor predicates, expressions, Optimizer Estimates vs Actuals, CPU phase breakdown (`addInput` / `getOutput` / `finish` / `blocked`), SVG `CPU & Scheduled Time Over Time` chart, percentile whisker distributions (`min/p25/p50/p75/p95/p99/max`), and `connectorMetrics`.
+  - `OperatorInspector`: Built-in bilingual (`EN / RU`) Trino node & runtime operator documentation ("What this node does" + "Watch for" performance tips), descriptor predicates, expressions, Optimizer Estimates vs Actuals, CPU phase breakdown (`addInput` / `getOutput` / `finish` / `blocked`), SVG `CPU & Scheduled Time Over Time` chart, percentile whisker distributions (`min/p25/p50/p75/p95/p99/max`), and `connectorMetrics`.
   - `StageInspector`: Partitioning schemes, GC summary, interactive `TaskDistributionChart`, and sortable task table with expandable failure chains & stack traces.
 - **SQL & Table Lineage**: Formatted/Raw Trino SQL with syntax highlighting, Input Table cards with Iceberg connector metadata (`snapshotId`, `partitionFields`, `totalRecords`, `totalDataFiles`, delete files), Output Table column lineage, referenced tables, and routines.
 - **Deep Dive & Metadata**: Failure diagnostics, Stage Wall-Clock Timeline (Gantt), sortable All Plan Operators table (click any row to jump directly to that node in the graph), Worker Nodes health/GC table, Dynamic Filters, Optimizer Rules, External Exchange / FTE metrics, Query Phase Timings, and parsed `session` / `clientInfo` metadata.
+
+---
+
+## Screenshots
+
+### Interactive Plan Graph (Stages + Operators) & Heatmap
+Switchable 9-metric heatmap, expandable stage containers, weighted shuffle edges, and auto-detected hotspot pills at the top.
+
+![Interactive Plan Graph with Heatmap](docs/screenshots/plan-graph.png)
+
+### Plan Node Inspector — Built-in Trino Operator Docs (`EN / RU`) & Semantics
+Every plan node explains what it does, what bottlenecks to watch for, and shows exact descriptors, expressions, and estimates.
+
+![Plan Node Inspector with Built-in Operator Docs](docs/screenshots/operator-inspector-docs.png)
+
+### Plan Node Inspector — Runtime Telemetry, Time-Series & Distributions
+CPU phase breakdown (`addInput` / `getOutput` / `finish` / `blocked`), `CPU & Scheduled Time Over Time` chart, and percentile whisker plots.
+
+![Plan Node Inspector Runtime Telemetry](docs/screenshots/operator-inspector.png)
+
+### Stage Inspector — Task Skew & OOM Outlier Detection
+Visualizes task-level Peak Memory / CPU / Elapsed / GC skew with median reference lines and expandable task failure stack traces.
+
+![Stage Inspector with Task Skew Distribution](docs/screenshots/stage-skew.png)
+
+### SQL & Iceberg Table Metadata
+Formatted & syntax-highlighted Trino SQL alongside connector metadata (Iceberg snapshot IDs, partition fields, file & delete counts, column lineage).
+
+![SQL and Iceberg Table Metadata](docs/screenshots/sql-tables.png)
+
+### Deep Dive & Metadata — OOM Diagnostics, Stage Gantt & Operators Table
+Failure root-cause chain, stage wall-clock critical path timeline, and click-to-jump operator table.
+
+![Deep Dive Failure Diagnostics and Stage Gantt Timeline](docs/screenshots/deep-dive.png)
 
 ---
 
