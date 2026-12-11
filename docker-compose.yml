@@ -1,0 +1,6 @@
+services:
+  trino-plan-visualizer:
+    build: .
+    ports:
+      - "${PORT:-8080}:80"
+    restart: unless-stopped
