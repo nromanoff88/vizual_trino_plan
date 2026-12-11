@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, ExternalLink } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronRight, ExternalLink } from 'lucide-react';
 import type { NormalizedPlan, PercentileDistribution, PlanNodeRecord } from '@/types/plan';
 import {
   formatBytes,
@@ -8,6 +8,7 @@ import {
   formatNumber,
   formatPercent,
 } from '@/parser/units';
+import { getPlanNodeDoc, getRuntimeOperatorDoc, type DocLang } from '@/utils/operatorDocs';
 import { DistributionChart } from '@/components/charts/DistributionChart';
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart';
 
@@ -34,7 +35,25 @@ export function OperatorInspector({
   onInspectNode,
 }: OperatorInspectorProps) {
   const [showOutputs, setShowOutputs] = useState(false);
+  const [showDoc, setShowDoc] = useState(true);
+  const [docLang, setDocLang] = useState<DocLang>(() => {
+    try {
+      return localStorage.getItem('trino_plan_doc_lang') === 'ru' ? 'ru' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
 
+  const toggleDocLang = (lang: DocLang) => {
+    setDocLang(lang);
+    try {
+      localStorage.setItem('trino_plan_doc_lang', lang);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const nodeDoc = getPlanNodeDoc(node.name);
   const qs = plan.queryStats;
   const cpuShare = qs.totalCpuMs > 0 ? node.totalCpuMs / qs.totalCpuMs : 0;
   const memShare = qs.peakUserMemoryBytes > 0 ? node.peakUserMemoryBytes / qs.peakUserMemoryBytes : 0;
@@ -76,6 +95,61 @@ export function OperatorInspector({
               )}
             </div>
           </div>
+        </div>
+
+        {/* What this node does */}
+        <div className="mt-3 rounded-lg border border-sky-900/50 bg-[#0b1324] px-3 py-2">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setShowDoc((v) => !v)}
+              className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-300 hover:text-sky-200 cursor-pointer"
+            >
+              <BookOpen className="h-3.5 w-3.5 shrink-0" />
+              <span>{docLang === 'ru' ? 'Зачем этот узел' : 'What this node does'}</span>
+              <span className="rounded bg-slate-800/90 px-1.5 py-0.2 font-mono text-[9px] font-medium text-slate-300 border border-slate-700/70">
+                {nodeDoc.category}
+              </span>
+              {showDoc ? (
+                <ChevronDown className="h-3 w-3 text-slate-400" />
+              ) : (
+                <ChevronRight className="h-3 w-3 text-slate-400" />
+              )}
+            </button>
+
+            <div className="flex rounded border border-slate-700/80 bg-slate-900 p-0.5 text-[10px] font-mono">
+              <button
+                type="button"
+                onClick={() => toggleDocLang('en')}
+                className={`rounded px-1.5 py-0.2 cursor-pointer ${
+                  docLang === 'en' ? 'bg-sky-500/25 text-sky-200' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleDocLang('ru')}
+                className={`rounded px-1.5 py-0.2 cursor-pointer ${
+                  docLang === 'ru' ? 'bg-sky-500/25 text-sky-200' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                RU
+              </button>
+            </div>
+          </div>
+
+          {showDoc && (
+            <div className="mt-2 space-y-1.5 text-xs leading-relaxed">
+              <p className="text-slate-200">{nodeDoc.summary[docLang]}</p>
+              <div className="rounded bg-amber-950/30 border border-amber-800/40 px-2 py-1 text-[11px] text-amber-200/90">
+                <span className="font-semibold text-amber-300">
+                  {docLang === 'ru' ? 'На что смотреть: ' : 'Watch for: '}
+                </span>
+                {nodeDoc.watchFor[docLang]}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* KPI Rollup */}
@@ -282,19 +356,27 @@ export function OperatorInspector({
             const connEntries = Object.entries(op.connectorMetrics);
             const durEntries = Object.entries(op.durationMetrics);
             const cntEntries = Object.entries(op.countMetrics);
+            const opDoc = getRuntimeOperatorDoc(op.operatorType);
 
             return (
               <div
                 key={`${op.pipelineId}-${op.operatorId}-${idx}`}
                 className="rounded-xl border border-slate-800 bg-[#111827] p-3.5 space-y-3"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="font-mono text-xs font-semibold text-sky-300">
-                    {op.operatorType}
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="font-mono text-xs font-semibold text-sky-300">
+                      {op.operatorType}
+                    </div>
+                    <div className="font-mono text-[10px] text-slate-400">
+                      pipeline {op.pipelineId} • op {op.operatorId} • {op.totalDrivers} drivers
+                    </div>
                   </div>
-                  <div className="font-mono text-[10px] text-slate-400">
-                    pipeline {op.pipelineId} • op {op.operatorId} • {op.totalDrivers} drivers
-                  </div>
+                  {opDoc && (
+                    <p className="mt-1 text-[11px] leading-snug text-slate-400">
+                      {opDoc[docLang]}
+                    </p>
+                  )}
                 </div>
 
                 {/* CPU + Blocked stacked bar */}

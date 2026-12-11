@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import type { OperatorNodeData } from '@/utils/graphLayout';
+import { getPlanNodeDoc } from '@/utils/operatorDocs';
 import { formatBytes, formatCompactNumber, formatDuration, formatPercent } from '@/parser/units';
 
 function getOperatorIcon(name: string) {
@@ -81,6 +82,7 @@ export function OperatorNode({ data, selected }: NodeProps<Node<OperatorNodeData
 
   const hasExplosion = planNode.rowAmplification >= 5 && planNode.outputPositions >= 100_000;
   const hasSkew = planNode.driverSkewRatio >= 2.5 && planNode.inputPositions >= 10_000;
+  const nodeDoc = getPlanNodeDoc(planNode.name);
 
   return (
     <div
@@ -100,9 +102,12 @@ export function OperatorNode({ data, selected }: NodeProps<Node<OperatorNodeData
 
       {/* Header */}
       <div className="flex items-center justify-between gap-1.5">
-        <div className="flex items-center gap-1.5 min-w-0">
+        <div
+          className="flex items-center gap-1.5 min-w-0"
+          title={`${planNode.name} (${nodeDoc.category}) — ${nodeDoc.summary.en}`}
+        >
           {getOperatorIcon(planNode.name)}
-          <span className="truncate text-xs font-semibold text-slate-100" title={planNode.name}>
+          <span className="truncate text-xs font-semibold text-slate-100">
             {planNode.name}
           </span>
         </div>
